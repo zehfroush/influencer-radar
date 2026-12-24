@@ -4,6 +4,8 @@
 
 Most influencer tools rank by follower count and engagement rate. Radar compares each page with pages of its own size, and each post with the normal level of its own page. Every recommendation comes with its reasons.
 
+**[Open the live demo](https://zehfroush.github.io/influencer-radar/demo/)**
+
 ![Product fit ranking with five sub-scores per page](assets/find-creators.png)
 
 > **This is a showcase repository.** It holds the documentation and a working demo. The backend and scoring engine are in a private repository.
@@ -142,6 +144,8 @@ The [System](#system-monitoring) view checks the whole chain and refreshes every
 Running Radar on live data needs your own Apify account, which is billed by Apify. The demo needs neither Apify nor a database.
 
 ## Run the demo
+
+The demo is online at [zehfroush.github.io/influencer-radar/demo](https://zehfroush.github.io/influencer-radar/demo/). To run it on your own computer:
 
 ```bash
 python -m http.server 8000
