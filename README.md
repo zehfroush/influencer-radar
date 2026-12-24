@@ -139,7 +139,7 @@ Each page is normally checked about once a week, which spreads the load and the 
 
 ### Built-in health checks
 
-The [System](#system-monitoring) view checks the whole chain and refreshes every 3 minutes while it is open. It covers the database response time, the last run of each job, the last import from Apify, the analysis queue, overdue and failing pages, pages without fresh data, and the weekly Apify budget. Every check is green, amber or red against a fixed limit, and recent errors are listed below.
+Radar checks its own health automatically, whether or not anyone has the panel open. The [System](#system-monitoring) view shows the result and refreshes every 3 minutes. The checks cover the database response time, the last run of each job, the last import from Apify, the analysis queue, overdue and failing pages, pages without fresh data, and the weekly Apify budget. Every check is green, amber or red against a fixed limit, and recent errors are listed below.
 
 Running Radar on live data needs your own Apify account, which is billed by Apify. The demo needs neither Apify nor a database.
 
