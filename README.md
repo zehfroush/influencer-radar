@@ -106,6 +106,41 @@ Candidates with a status and a note, shared by the whole team in the installed p
 
 ![Four views on a phone](assets/phone.png)
 
+## How the data flows
+
+```mermaid
+flowchart LR
+  A[Public Instagram data] --> B[Apify<br>scraping runs in the cloud]
+  B -->|webhook| C[(MySQL / MariaDB<br>on shared hosting)]
+  C --> D[Hourly and nightly<br>analysis jobs]
+  D --> E[Panel]
+  C -->|live health checks| E
+```
+
+1. **Collect.** A scheduled job picks the pages that are due for a check and starts an [Apify](https://apify.com) run for them. The heavy scraping happens on Apify, not on the hosting account.
+2. **Store.** When a run finishes, Apify calls a webhook and the new posts, comments and profile figures are imported into the database.
+3. **Analyse.** Captions are analysed every hour. Scores, trends, reach and audience voice are rebuilt once a night.
+4. **Show.** The panel reads prepared results, so opening a page does not trigger the heavy calculations.
+
+### Designed for shared hosting
+
+Radar runs on ordinary shared hosting with cron jobs. It does not need a VPS or a dedicated server. The work is split into small jobs on separate schedules, so no single run has to do everything:
+
+| Job | Schedule | What it does |
+|---|---|---|
+| Post sync | Every 5 minutes | Checks which pages are due and requests their new posts |
+| Profile sync | Every 30 minutes | Refreshes followers and other profile figures |
+| Content analysis | Every hour | Analyses new captions |
+| Radar engine | Every night | Rebuilds scores, trends, reach and audience voice |
+
+Each page is normally checked about once a week, which spreads the load and the scraping cost over the days.
+
+### Built-in health checks
+
+The [System](#system-monitoring) view checks the whole chain and refreshes every 3 minutes while it is open. It covers the database response time, the last run of each job, the last import from Apify, the analysis queue, overdue and failing pages, pages without fresh data, and the weekly Apify budget. Every check is green, amber or red against a fixed limit, and recent errors are listed below.
+
+Running Radar on live data needs your own Apify account, which is billed by Apify. The demo needs neither Apify nor a database.
+
 ## Run the demo
 
 ```bash
@@ -120,7 +155,7 @@ Then open `http://localhost:8000/demo/`. There is nothing to install and the dem
 - **Correction for fresh posts.** A reel read on its first day has not collected its views yet. The nightly job measures how far along posts normally are at each age and corrects for it.
 - **Statistics that respect the data.** Confidence intervals resample whole pages, not single posts. An effect is called clear only if it also holds in a model with the other factors.
 - **Text analysis without an external AI service.** Built for Persian-language posts and comments; the demo shows the same views in English. Rule-based detection of topic, audience, promotion, questions, buying intent and spam, checked by hand on fresh samples.
-- **Small footprint.** PHP 8 and MySQL/MariaDB on ordinary hosting, one nightly job, and a single-page front end with no framework or build step.
+- **Small footprint.** PHP 8 and MySQL/MariaDB on shared hosting, a few light cron jobs, and a single-page front end with no framework or build step.
 - **Safe by design.** The engine reads source tables in a read-only session. A failed step keeps the last good snapshot.
 
 More detail: [Architecture](docs/ARCHITECTURE.md) · [Methodology and limits](docs/METHODOLOGY.md) · [Privacy and security](docs/PRIVACY-AND-SECURITY.md)

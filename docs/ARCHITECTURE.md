@@ -2,7 +2,7 @@
 
 ```mermaid
 flowchart LR
-  A[Instagram public data<br>via Apify] --> B[(MySQL / MariaDB<br>source tables)]
+  A[Instagram public data<br>via Apify] -->|webhook import| B[(MySQL / MariaDB<br>source tables)]
   B -->|read-only session| C[Nightly engine<br>PHP CLI]
   C --> D[(Radar history tables)]
   C --> E[JSON snapshots<br>outside the web root]
@@ -11,6 +11,8 @@ flowchart LR
   B -->|live monitoring| F
   F --> G[Single-page app<br>vanilla JS, SVG charts]
 ```
+
+Collection and caption analysis run as separate cron jobs through the day. See [How the data flows](../README.md#how-the-data-flows).
 
 ## Nightly run
 
